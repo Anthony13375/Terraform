@@ -1,0 +1,41 @@
+---
+- name: Install and configure nginx
+  hosts: webservers
+  become: yes
+  vars:
+    ansible_ssh_user: user
+    nginx_port: 80
+  
+  pre_tasks:
+    - name: Validating the ssh port is open and
+      wait_for:
+        host: "{{ (ansible_ssh_host|default(ansible_host))|default(inventory_hostname) }}"
+        port: 22
+        delay: 5
+        timeout: 300
+        state: started
+        search_regex: OpenSSH
+
+  tasks:
+    - name: Install nginx
+      package:
+        name: nginx
+        state: present
+    
+    - name: Configure default site
+      template:
+        src: templates/default.j2
+        dest: /etc/nginx/sites-available/default
+      notify: restart nginx
+    
+    - name: Ensure nginx is running
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+ 
+  handlers:
+    - name: restart nginx
+      service:
+        name: nginx
+        state: restarted    
