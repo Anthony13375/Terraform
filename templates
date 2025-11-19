@@ -1,0 +1,15 @@
+server {
+    listen {{ nginx_port | default(80) }};
+    listen [::]:{{ nginx_port | default(80) }};
+
+    {% if nginx_server_name is defined and nginx_server_name %}
+    server_name {{ nginx_server_name }};
+    {% endif %}
+
+    root {{ web_root | default('/var/www/html') }};
+    index index.html index.htm;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
